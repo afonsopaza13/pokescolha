@@ -21,7 +21,7 @@ O especialista atinge 100% em todas as métricas por construção (os dados vêm
 
 ## 2. Erro principal: repetição de linha evolutiva (só a rede)
 
-Sem a regra de bloqueio, 121 de 200 times repetem um Pokémon ou a linha evolutiva. Categorias: pokemon_repetido = 97, mesma_linha_evolutiva = 24, caracteristica_pedida_nao_citada = 17, resumo_com_tipos_errados = 48, motivo_cita_caracteristica_nao_pedida = 4.
+Sem a regra de bloqueio, 121 de 200 times repetem um Pokémon ou a linha evolutiva. Categorias: pokemon_repetido = 97, mesma_linha_evolutiva = 24, caracteristica_pedida_nao_citada = 17, resumo_com_tipos_errados = 48, mais_de_2_do_mesmo_tipo_principal = 70, motivo_cita_caracteristica_nao_pedida = 4, resumo_repete_caracteristica = 42.
 
 Posição em que a primeira repetição aparece: 2ª linha = 2, 3ª linha = 15, 4ª linha = 36, 5ª linha = 33, 6ª linha = 35. As repetições se concentram no fim do time: quanto mais escolhas a rede precisa "lembrar", mais ela falha. Essa é uma restrição de longo alcance que um modelo de 4 blocos, treinado por 2.000 passos, ainda não aprendeu por completo. Os dados de treino NUNCA repetem a linha, então isso é uma limitação de aprendizado, não um defeito dos dados.
 
@@ -68,11 +68,15 @@ Resumo: Um time com foco em Lutador e Psíquico para traduzir o espírito compet
 
 ## 3. Erros que restam com o bloqueio
 
-Categorias: caracteristica_pedida_nao_citada = 15, resumo_com_tipos_errados = 36, motivo_cita_caracteristica_nao_pedida = 2.
+Categorias (em 200 times): resumo_repete_caracteristica = 57, mais_de_2_do_mesmo_tipo_principal = 36, resumo_com_tipos_errados = 36, caracteristica_pedida_nao_citada = 15, motivo_cita_caracteristica_nao_pedida = 2. Nas respostas de referência do especialista para os mesmos pedidos: 0 ocorrências.
 
 - **característica pedida não citada**: a rede usa uma mesma característica em vários Pokémon e esquece outra, sobretudo com 5–6 características. O especialista sempre cita todas, então é um erro real da rede.
 
 - **motivo com característica não pedida**: troca de frases parecidas (ex.: "gosto pelo frio" → "gosto pelo calor") ou uma característica comum no treino que não estava no pedido (ex.: "carinho").
+
+- **mais de 2 do mesmo tipo principal**: o especialista limita cada tipo principal a 2 Pokémon; a rede aprendeu essa preferência só em parte (ex.: Kadabra, Mew e Mewtwo, todos Psíquico).
+
+- **resumo repete característica**: "pensada para a inteligência e a inteligência" — a rede copia a estrutura do resumo, mas às vezes escolhe a mesma característica duas vezes.
 
 - **resumo com tipos errados**: o resumo é escrito depois das 6 linhas e precisa "contar" os tipos do time. A rede acerta o estilo, mas às vezes não a contagem.
 
@@ -91,6 +95,32 @@ Categorias: caracteristica_pedida_nao_citada = 15, resumo_com_tipos_errados = 36
 Resumo: Um time com foco em Psíquico e Fada para traduzir o espírito competitivo e o jeito sonhador de Toli.
 ```
 
+**Pedido:** Rômulo — gosta de viajar, gosta de estudar, preguiçoso, gosta do frio  
+**Erros:** resumo_repete_caracteristica
+
+```text
+1. Pela vontade de viajar de Rômulo: Pidgey (Normal/Voador)
+2. Pela dedicação aos estudos: Alakazam (Psíquico)
+3. Pela preguiça de Rômulo: Snorlax (Normal)
+4. Pelo gosto pelo frio: Shellder (Água)
+5. Pelo gosto pelo frio: Jynx (Gelo/Psíquico)
+6. Pela dedicação aos estudos de Rômulo: Mew (Psíquico)
+Resumo: Um time com foco em Psíquico e Normal para traduzir a dedicação aos estudos e a dedicação aos estudos de Rômulo.
+```
+
+**Pedido:** Cato — gosta de estudar, aventureira  
+**Erros:** mais_de_2_do_mesmo_tipo_principal
+
+```text
+1. Pela dedicação aos estudos de Cato: Abra (Psíquico)
+2. Pelo espírito aventureiro: Pidgeot (Normal/Voador)
+3. Pelo espírito aventureiro: Aerodactyl (Pedra/Voador)
+4. Refletindo o espírito aventureiro: Fearow (Normal/Voador)
+5. Combinando com o espírito aventureiro de Cato: Charizard (Fogo/Voador)
+6. Para representar o espírito aventureiro de Cato: Doduo (Normal/Voador)
+Resumo: Cato ganha uma equipe centrada em Voador e Normal, pensada para o espírito aventureiro e a dedicação aos estudos.
+```
+
 **Pedido:** Aline — competitiva, gosta de viajar, forte, inteligente, gosta de esportes, gosta de tecnologia  
 **Erros:** caracteristica_pedida_nao_citada
 
@@ -105,7 +135,7 @@ Resumo: Um time com foco em Lutador e Água para traduzir o espírito competitiv
 ```
 
 **Pedido:** Joflata — misteriosa, gosta de terror, gosta de montanhas, explosiva  
-**Erros:** caracteristica_pedida_nao_citada, resumo_com_tipos_errados
+**Erros:** caracteristica_pedida_nao_citada, resumo_com_tipos_errados, mais_de_2_do_mesmo_tipo_principal, resumo_repete_caracteristica
 
 ```text
 1. Pelo jeito misterioso de Joflata: Gengar (Fantasma/Venenoso)
@@ -128,6 +158,45 @@ Resumo: A equipe de Joflata tem base Venenoso e Fantasma, unindo o gosto por ter
 5. Para representar o espírito competitivo de Bitonxa: Dodrio (Normal/Voador)
 6. Para trazer um tipo que faltava: Ekans (Venenoso)
 Resumo: Bitonxa ganha uma equipe centrada em Venenoso e Planta, pensada para o espírito competitivo e a curiosidade científica.
+```
+
+**Pedido:** Noclali — forte, engraçada, corajosa, séria  
+**Erros:** resumo_repete_caracteristica
+
+```text
+1. Refletindo a força: Primeape (Lutador)
+2. Pelo bom humor: Haunter (Fantasma/Venenoso)
+3. Refletindo a coragem: Arcanine (Fogo)
+4. Pela seriedade: Kabutops (Pedra/Água)
+5. Refletindo a força: Hitmonlee (Lutador)
+6. Para representar a força de Noclali: Poliwrath (Água/Lutador)
+Resumo: Um time com foco em Lutador e Água para traduzir a força e a força de Nocli.
+```
+
+**Pedido:** Wilrapa — preguiçosa, séria, criativa, gosta de história, tímida, gosta de montanhas  
+**Erros:** resumo_repete_caracteristica
+
+```text
+1. Pela preguiça: Snorlax (Normal)
+2. Pela seriedade: Magnemite (Elétrico/Aço)
+3. Refletindo a criatividade: Jynx (Gelo/Psíquico)
+4. Combinando com o interesse por história de Wilrapa: Kabuto (Pedra/Água)
+5. Combinando com a timidez de Wilrapa: Oddish (Planta/Venenoso)
+6. Combinando com o gosto por montanhas de Wilrapa: Marowak (Terrestre)
+Resumo: Um time com foco em Normal e Elétrico para traduzir a preguiça e a preguiça de Wilrapa.
+```
+
+**Pedido:** Racla — elegante, forte  
+**Erros:** mais_de_2_do_mesmo_tipo_principal, resumo_repete_caracteristica
+
+```text
+1. Pela elegância de Racla: Seaking (Água)
+2. Para representar a força de Racla: Primeape (Lutador)
+3. Combinando com a força de Racla: Machop (Lutador)
+4. Pela força: Hitmonlee (Lutador)
+5. Refletindo a força: Marowak (Terrestre)
+6. Combinando com a força de Racla: Hitmonchan (Lutador)
+Resumo: Um time com foco em Lutador e Água para traduzir a força e a força de Racla.
 ```
 
 **Pedido:** Flávia — aventureira, gosta de comer, gosta de história, leal  
@@ -157,7 +226,7 @@ Resumo: Yulilé ganha uma equipe centrada em Normal e Voador, pensada para a cor
 ```
 
 **Pedido:** Quirino — calmo, agitado, sério  
-**Erros:** resumo_com_tipos_errados
+**Erros:** resumo_com_tipos_errados, mais_de_2_do_mesmo_tipo_principal
 
 ```text
 1. Pela calma: Staryu (Água)
@@ -167,71 +236,6 @@ Resumo: Yulilé ganha uma equipe centrada em Normal e Voador, pensada para a cor
 5. Pela calma de Quirino: Exeggutor (Planta/Psíquico)
 6. Pela energia de Quirino: Zapdos (Elétrico/Voador)
 Resumo: Quirino ganha uma equipe centrada em Elétrico e Elétrico, pensada para a calma e a energia.
-```
-
-**Pedido:** Benedito — inteligente, tímido  
-**Erros:** resumo_com_tipos_errados
-
-```text
-1. Pela inteligência de Benedito: Slowbro (Água/Psíquico)
-2. Combinando com a timidez de Benedito: Ditto (Normal)
-3. Refletindo a timidez: Oddish (Planta/Venenoso)
-4. Refletindo a timidez: Caterpie (Inseto)
-5. Refletindo a timidez: Weedle (Inseto/Venenoso)
-6. Para cobrir fraquezas do time: Dratini (Dragão)
-Resumo: A equipe de Benedito tem base Planta e Venenoso, unindo a timidez e a timidez.
-```
-
-**Pedido:** Felipe — competitivo, protetor  
-**Erros:** resumo_com_tipos_errados
-
-```text
-1. Pelo espírito competitivo: Primeape (Lutador)
-2. Para representar o instinto protetor de Felipe: Marowak (Terrestre)
-3. Pelo espírito competitivo de Felipe: Tauros (Normal)
-4. Pelo espírito competitivo de Felipe: Golduck (Água)
-5. Pelo espírito competitivo: Machamp (Lutador)
-6. Pelo espírito competitivo de Felipe: Poliwrath (Água/Lutador)
-Resumo: Felipe ganha uma equipe centrada em Lutador e Terrestre, pensada para o espírito competitivo e o instinto protetor.
-```
-
-**Pedido:** Yuwilfe — misteriosa, sonhadora, gosta de natureza, protetora, inteligente  
-**Erros:** caracteristica_pedida_nao_citada
-
-```text
-1. Pelo jeito misterioso: Haunter (Fantasma/Venenoso)
-2. Pelo jeito misterioso: Jynx (Gelo/Psíquico)
-3. Pelo amor pela natureza de Yuwilfe: Paras (Inseto/Planta)
-4. Pelo instinto protetor de Yuwilfe: Golem (Pedra/Terrestre)
-5. Pela inteligência de Yuwilfe: Mew (Psíquico)
-6. Combinando com a inteligência de Yuwilfe: Mewtwo (Psíquico)
-Resumo: Yuwilfe ganha uma equipe centrada em Psíquico e Venenoso, pensada para o jeito misterioso e a inteligência.
-```
-
-**Pedido:** Manuela — criativa, gosta de música, ama animais, gosta de dormir  
-**Erros:** caracteristica_pedida_nao_citada
-
-```text
-1. Pela criatividade: Exeggcute (Planta/Psíquico)
-2. Pela paixão pela música de Manuela: Electabuzz (Elétrico)
-3. Pelo amor pelos animais de Manuela: Persian (Normal)
-4. Pelo amor pelos animais de Manuela: Ponyta (Fogo)
-5. Refletindo a criatividade: Mr. Mime (Psíquico/Fada)
-6. Para representar a criatividade de Manuela: Jynx (Gelo/Psíquico)
-Resumo: Manuela ganha uma equipe centrada em Psíquico e Planta, pensada para a criatividade e a criatividade.
-```
-
-**Pedido:** Raimundo — ama o mar, corajoso, tímido, gosta de natureza, gosta do frio, alegre  
-**Erros:** motivo_cita_caracteristica_nao_pedida, caracteristica_pedida_nao_citada
-
-```text
-1. Pelo amor pelo mar de Raimundo: Seaking (Água)
-2. Pela coragem: Machoke (Lutador)
-3. Refletindo a timidez: Caterpie (Inseto)
-4. Pelo amor pela natureza de Raimundo: Victreebel (Planta/Venenoso)
-5. Para representar o gosto pelo frio de Raimundo: Shellder (Água)
-6. Para representar o gosto pelo calor de Raimundo: Vulpix (Fogo)
-Resumo: Um time com foco em Água e Planta para traduzir o amor pelo mar e a coragem de Raimundo.
 ```
 
 ## 4. O que eu faria com mais tempo

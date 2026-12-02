@@ -53,6 +53,13 @@ def classificar(a: dict) -> list[str]:
         erros.append("caracteristica_pedida_nao_citada")
     if tipos_do_resumo_corretos(a["saida"]) is False:
         erros.append("resumo_com_tipos_errados")
+    principais = Counter(POR_NOME[n]["tipos"][0] for n in nomes if n in POR_NOME)
+    if principais and max(principais.values()) > 2:
+        erros.append("mais_de_2_do_mesmo_tipo_principal")
+    resumo = interpretar_saida(a["saida"])["resumo"] or ""
+    citadas = [c["nome"] for c in CARACTERISTICAS.values() if resumo.count(c["nome"]) >= 2]
+    if citadas:
+        erros.append("resumo_repete_caracteristica")
     return erros
 
 
@@ -77,6 +84,9 @@ def main():
                 break
             vistos.add(l)
 
+    ref_amostras = [{**a, "saida": a["referencia"].replace("###", "").strip(), "metricas": m}
+                    for a, m in zip(com, ref)]
+    n_ref_erros = sum(len(classificar(a)) for a in ref_amostras)
     cat_sem = Counter(e for a in sem for e in classificar(a))
     cat_com = Counter(e for a in com for e in classificar(a))
     exemplos = [(a, classificar(a)) for a in com]
@@ -91,6 +101,7 @@ def main():
                                      "referencia": taxa_resumo(com, "referencia")},
         "categorias_de_erro_sem_bloqueio": dict(cat_sem),
         "categorias_de_erro_com_bloqueio": dict(cat_com),
+        "ocorrencias_de_erro_na_referencia": n_ref_erros,
         "posicao_da_primeira_repeticao_sem_bloqueio": dict(sorted(posicoes.items())),
     }
     write_json(REPORTS / "metrics" / "analise_erros.json", resumo)
@@ -130,11 +141,16 @@ def main():
            "As métricas são publicadas com e sem a regra.\n"]
     md += [bloco(a, e) for a, e in exemplos_rep]
     md += ["## 3. Erros que restam com o bloqueio\n",
-           "Categorias: " + (", ".join(f"{k} = {v}" for k, v in cat_com.items()) or "nenhuma") + ".\n",
+           "Categorias (em 200 times): " + (", ".join(f"{k} = {v}" for k, v in cat_com.most_common()) or "nenhuma")
+           + f". Nas respostas de referência do especialista para os mesmos pedidos: {n_ref_erros} ocorrências.\n",
            "- **característica pedida não citada**: a rede usa uma mesma característica em vários Pokémon e esquece "
            "outra, sobretudo com 5–6 características. O especialista sempre cita todas, então é um erro real da rede.\n",
            "- **motivo com característica não pedida**: troca de frases parecidas (ex.: \"gosto pelo frio\" → "
            "\"gosto pelo calor\") ou uma característica comum no treino que não estava no pedido (ex.: \"carinho\").\n",
+           "- **mais de 2 do mesmo tipo principal**: o especialista limita cada tipo principal a 2 Pokémon; a rede "
+           "aprendeu essa preferência só em parte (ex.: Kadabra, Mew e Mewtwo, todos Psíquico).\n",
+           "- **resumo repete característica**: \"pensada para a inteligência e a inteligência\" — a rede copia a "
+           "estrutura do resumo, mas às vezes escolhe a mesma característica duas vezes.\n",
            "- **resumo com tipos errados**: o resumo é escrito depois das 6 linhas e precisa \"contar\" os tipos do "
            "time. A rede acerta o estilo, mas às vezes não a contagem.\n",
            "### Exemplos reais (com bloqueio)\n"]

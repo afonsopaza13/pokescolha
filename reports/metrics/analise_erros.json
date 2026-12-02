@@ -22,13 +22,18 @@
     "mesma_linha_evolutiva": 24,
     "caracteristica_pedida_nao_citada": 17,
     "resumo_com_tipos_errados": 48,
-    "motivo_cita_caracteristica_nao_pedida": 4
+    "mais_de_2_do_mesmo_tipo_principal": 70,
+    "motivo_cita_caracteristica_nao_pedida": 4,
+    "resumo_repete_caracteristica": 42
   },
   "categorias_de_erro_com_bloqueio": {
     "caracteristica_pedida_nao_citada": 15,
+    "resumo_repete_caracteristica": 57,
+    "mais_de_2_do_mesmo_tipo_principal": 36,
     "resumo_com_tipos_errados": 36,
     "motivo_cita_caracteristica_nao_pedida": 2
   },
+  "ocorrencias_de_erro_na_referencia": 0,
   "posicao_da_primeira_repeticao_sem_bloqueio": {
     "2": 2,
     "3": 15,

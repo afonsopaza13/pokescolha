@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PokEscolha — seu time de 6 Pokémon</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23fff%22 stroke=%22%231d2433%22 stroke-width=%223%22/%3E%3Cpath d=%22M2 16a14 14 0 0 1 28 0z%22 fill=%22%23e2483d%22 stroke=%22%231d2433%22 stroke-width=%223%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%224%22 fill=%22%23fff%22 stroke=%22%231d2433%22 stroke-width=%223%22/%3E%3C/svg%3E">
 <style>
 :root{--bg:#f6f4ee;--ink:#1d2433;--muted:#5d6678;--card:#fff;--line:#e3dfd3;--accent:#e2483d;--accent-ink:#fff;--ok:#2f8a57;--bad:#c2410c;--chip:#f1ede2;--chip-on:#1d2433;--shadow:0 10px 30px rgba(29,36,51,.08)}
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
@@ -12,9 +13,9 @@ header h1{margin:0;font-size:clamp(28px,4vw,40px);letter-spacing:-.02em;display:
 .ball{width:34px;height:34px;border-radius:50%;background:linear-gradient(var(--accent) 0 46%,#1d2433 46% 54%,#fff 54%);border:3px solid #1d2433;box-shadow:0 0 0 2px #fff;position:relative}
 .ball:after{content:"";position:absolute;inset:50% auto auto 50%;width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:3px solid #1d2433}
 header p{margin:6px 0 0;color:#c9cfdb;max-width:760px}
-main{max-width:1180px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 60px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px}
+main{min-width:0;max-width:1180px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 60px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px}
 @media(max-width:900px){main{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.panel{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
 h2{font-size:18px;margin:0 0 12px}h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px}
 label.f{display:block;font-weight:600;margin-bottom:6px}
 input[type=text]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fcfbf8}
@@ -50,7 +51,7 @@ pre{padding:12px;white-space:pre-wrap;font-size:13px;overflow:auto}
 .empty{color:var(--muted);text-align:center;padding:50px 10px}
 .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#eef6f1;color:var(--ok);font-weight:700;margin-right:6px}
 .badge.r{background:#fdf0e8;color:var(--bad)}
-.about table{width:100%;border-collapse:collapse;font-size:14px}.about td,.about th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}.about table{width:100%;min-width:640px;border-collapse:collapse;font-size:14px}.about td,.about th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
 .about th{color:var(--muted);font-weight:600}
 footer{grid-column:1/-1;font-size:12px;color:var(--muted);text-align:center}
 </style>
@@ -114,7 +115,7 @@ async function montar(){const nome=$("nome").value.trim();$("err").textContent="
   if(seedTxt!==""){if(!/^\d+$/.test(seedTxt)){$("err").textContent="A semente deve ser um número inteiro.";return}body.seed=+seedTxt}
   $("go").disabled=true;$("go").textContent="Gerando token a token…";
   try{const r=await fetch("/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();
-    if(!r.ok){const d=j.detail;$("err").textContent=Array.isArray(d)?d.map(x=>x.msg).join("; "):d;return}mostrar(j)}
+    if(!r.ok){const d=j.detail;$("err").textContent=Array.isArray(d)?d.map(x=>String(x.msg).replace(/^Value error, /,"")).join("; "):d;return}mostrar(j)}
   catch(e){$("err").textContent="Não foi possível falar com a API."}
   finally{$("go").disabled=false;$("go").textContent="Montar meu time"}}
 $("go").onclick=montar;$("nome").addEventListener("keydown",e=>{if(e.key==="Enter")montar()});
@@ -136,8 +137,8 @@ async function sobre(){try{const j=await (await fetch("/api/info")).json();const
   let h=`<p><b>Arquitetura:</b> ${esc(m.arquitetura)} — d=${m.d}, ${m.L} blocos, ${m.h} cabeças, contexto ${m.T} tokens, <b>${m.parametros.toLocaleString("pt-BR")}</b> parâmetros treinados do zero (run <code>${esc(m.run)}</code>, passo ${m.passo}). Vocabulário próprio de ${j.tokenizador.vocab_size} tokens.</p>`;
   if(j.teste){const s=j.teste;const lin=["minigpt_com_bloqueio","minigpt_sem_bloqueio","bigrama","popularidade","aleatorio_valido"].filter(k=>s[k]);
     const rot={minigpt_com_bloqueio:"MiniGPT + bloqueio",minigpt_sem_bloqueio:"MiniGPT (só a rede)",bigrama:"Baseline bigrama",popularidade:"Baseline popularidade",aleatorio_valido:"Baseline aleatório"};
-    h+=`<p>Resultados no <b>teste reservado</b> (combinações de características nunca vistas no treino):</p><table><tr><th>Sistema</th><th>Formato</th><th>Tipos corretos</th><th>Sem repetição</th><th>Motivo coerente</th><th>Cobertura</th><th>Diversidade</th></tr>`+
-    lin.map(k=>`<tr><td>${rot[k]}</td><td>${pct(s[k].formato)}</td><td>${pct(s[k].tipos_corretos)}</td><td>${pct(s[k].sem_repeticao)}</td><td>${pct(s[k].motivo_coerente)}</td><td>${pct(s[k].cobertura)}</td><td>${pct(s[k].diversidade_pokedex)}</td></tr>`).join("")+`</table>`}
+    h+=`<p>Resultados no <b>teste reservado</b> (combinações de características nunca vistas no treino):</p><div class="tw"><table><tr><th>Sistema</th><th>Formato</th><th>Tipos corretos</th><th>Sem repetição</th><th>Motivo coerente</th><th>Cobertura</th><th>Diversidade</th></tr>`+
+    lin.map(k=>`<tr><td>${rot[k]}</td><td>${pct(s[k].formato)}</td><td>${pct(s[k].tipos_corretos)}</td><td>${pct(s[k].sem_repeticao)}</td><td>${pct(s[k].motivo_coerente)}</td><td>${pct(s[k].cobertura)}</td><td>${pct(s[k].diversidade_pokedex)}</td></tr>`).join("")+`</table></div>`}
   h+=`<p class="meta">Limitações: dados sintéticos gerados por regras; o modelo imita esse especialista e não conhece batalhas, fraquezas ou gerações além da 1ª. Não use para decisões reais. API: <a href="/docs">/docs</a> · <a href="/health">/health</a></p>`;
   $("about").innerHTML=h}catch(e){$("about").textContent="Informações indisponíveis."}}
 fetch("/api/caracteristicas").then(r=>r.json()).then(j=>{lista=j;render()});sobre();
