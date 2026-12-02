@@ -1,0 +1,152 @@
+{
+  "projeto": "PokEscolha",
+  "descricao": "MiniGPT (Transformer causal) treinado do zero que recebe nome + 2 a 6 características e gera um time de 6 Pokémon da 1ª geração com motivos e resumo.",
+  "aluno": {
+    "nome": "Afonso da Paz Brito Júnior",
+    "curso": "Tecnólogo em Inteligência Artificial",
+    "periodo": "3º",
+    "instituicao": "PIT — Piauí Instituto de Tecnologia"
+  },
+  "entrega_individual": true,
+  "trilha": "E — NLP generativo",
+  "repositorio": "https://github.com/afonsopaza13/pokescolha",
+  "como_executar": {
+    "docker": [
+      "docker build -t pokescolha:1.0 .",
+      "docker run --rm -p 8000:8000 pokescolha:1.0"
+    ],
+    "local": [
+      "pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu",
+      "pip install -r requirements.txt",
+      "pip install -e .",
+      "uvicorn pokescolha.api.main:app --port 8000"
+    ],
+    "interface": "http://localhost:8000",
+    "api_docs": "http://localhost:8000/docs",
+    "health": "http://localhost:8000/health",
+    "reproduzir_pipeline": "dvc repro",
+    "testes": "pytest -q",
+    "mlflow": "mlflow ui --backend-store-uri sqlite:///mlflow.db"
+  },
+  "dados": {
+    "origem": "Sintéticos — simulador do sistema-fonte com regras autorais sobre a Pokédex Gen 1 (src/pokescolha/gerador.py)",
+    "licenca": "MIT (dados sintéticos); nomes de Pokémon são marcas de terceiros, uso acadêmico",
+    "dados_pessoais": false,
+    "processamento": "batch (6 lotes)",
+    "camadas": [
+      "data/raw",
+      "data/processed",
+      "data/curated"
+    ],
+    "registros_raw": 30284,
+    "registros_processed": 29698,
+    "quarentena": 307,
+    "duplicatas_removidas": 279,
+    "splits": {
+      "train": 22458,
+      "validation": 2760,
+      "test": 3058
+    },
+    "estrategia_split": "Por grupo de características (hash SHA-256 com seed), 80/10/10 aproximado; nomes reservados só no teste",
+    "manifesto": "data/curated/manifest.json (gerado por dvc repro)",
+    "relatorio_qualidade": "reports/metrics/qualidade.json",
+    "versionamento": "DVC (dvc.yaml, dvc.lock)"
+  },
+  "modelo": {
+    "arquitetura": "Transformer causal decoder-only com atenção implementada à mão",
+    "d": 128,
+    "T": 256,
+    "L": 4,
+    "h": 4,
+    "dropout": 0.1,
+    "vocab_size": 420,
+    "tokenizador": "híbrido palavra+caractere ajustado só no treino",
+    "parametros": 932516,
+    "pesos_pre_treinados": false,
+    "codigo": "src/pokescolha/model.py",
+    "checkpoint": "models/best.pt",
+    "checkpoint_sha256": "28fa215d27107355e8b96bf59623df2276e249511178a2deff3cc3b29c210524"
+  },
+  "treinamento": {
+    "codigo": "src/pokescolha/train.py",
+    "otimizador": "AdamW",
+    "loss": "CrossEntropy do próximo token (só na resposta)",
+    "batch_size": 32,
+    "passos": 2000,
+    "hardware": "CPU 2 threads",
+    "curvas": "reports/figures/comparacao_runs.png"
+  },
+  "baselines": [
+    "bigrama",
+    "aleatorio_valido",
+    "popularidade"
+  ],
+  "experimentos": {
+    "ferramenta": "MLflow (mlflow.db)",
+    "runs": [
+      {
+        "nome": "lr_3e-4",
+        "lr": 0.0003,
+        "loss_val": 0.3757
+      },
+      {
+        "nome": "lr_1e-3",
+        "lr": 0.001,
+        "loss_val": 0.2334
+      },
+      {
+        "nome": "lr_3e-3",
+        "lr": 0.003,
+        "loss_val": 0.2257
+      }
+    ],
+    "vencedor": "lr_3e-3",
+    "criterio": "menor loss (NLL por token de resposta) na validação completa",
+    "export": "reports/metrics/mlflow_runs.csv"
+  },
+  "avaliacao_teste_reservado": {
+    "protocolo": "reports/metrics/protocolo.json",
+    "n_pedidos": 200,
+    "nll_test": 0.2274,
+    "perplexidade_test": 1.255,
+    "nll_test_bigrama": 1.6351,
+    "minigpt_com_bloqueio": {
+      "formato": 100.0,
+      "tipos_corretos": 100.0,
+      "sem_repeticao": 100.0,
+      "motivo_coerente": 99.83,
+      "cobertura": 98.52,
+      "diversidade_pokedex": 99.34
+    },
+    "minigpt_sem_bloqueio": {
+      "formato": 100.0,
+      "tipos_corretos": 100.0,
+      "sem_repeticao": 39.5,
+      "motivo_coerente": 99.63,
+      "cobertura": 98.08,
+      "diversidade_pokedex": 97.35
+    },
+    "analise_de_erros": "reports/analise_erros.md"
+  },
+  "mlops": {
+    "git": true,
+    "dvc": true,
+    "mlflow": true,
+    "testes": "tests/ (37 testes pytest)",
+    "api": "FastAPI — src/pokescolha/api/main.py",
+    "interface": "web/index.html",
+    "docker": "Dockerfile",
+    "docker_build_testado_no_ambiente_de_desenvolvimento": false,
+    "observacao_docker": "Docker Hub bloqueado na rede do ambiente de desenvolvimento; Dockerfile validado reproduzindo seus passos (mesmas dependências, apenas os arquivos copiados, usuário sem root, uvicorn, HEALTHCHECK e /predict OK). Executar docker build para confirmar."
+  },
+  "limitacoes": [
+    "imita um especialista sintético; sem conhecimento de batalhas ou outras gerações",
+    "sem bloqueio, repete Pokémon ou linha evolutiva em 60,5% dos times",
+    "resumo às vezes repete característica ou erra os tipos",
+    "sem monitoramento em produção"
+  ],
+  "documentacao": [
+    "README.md",
+    "docs/GUIA_DEFESA.md"
+  ]
+}
