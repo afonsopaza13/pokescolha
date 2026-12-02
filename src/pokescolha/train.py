@@ -55,8 +55,10 @@ def loss_media(model, lotes: Lotes, loss_fn, limite=None, batch_size=64) -> floa
     """NLL média por token de RESPOSTA (sem atualizar pesos)."""
     estava_treinando = model.training
     model.eval()
+    dev = next(model.parameters(), torch.empty(0)).device
     soma, n = 0.0, 0
     for X, Y in lotes.sequencial(batch_size, limite):
+        X, Y = X.to(dev), Y.to(dev)
         logits = model(X)
         validos = int((Y != -100).sum())
         soma += loss_fn(logits.reshape(-1, logits.size(-1)), Y.reshape(-1)).item() * validos
@@ -112,7 +114,8 @@ def treinar(run_name: str, overrides: dict | None = None, saida: Path | None = N
     treino = Lotes(read_jsonl(CURATED / "train.jsonl"), tok, mp["T"])
     val = Lotes(read_jsonl(CURATED / "validation.jsonl"), tok, mp["T"])
     cfg = Config(vocab_size=tok.vocab_size, **mp)
-    model = MiniGPT(cfg)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")  # CPU na entrega; GPU no Colab
+    model = MiniGPT(cfg).to(device)
     loss_fn = nn.CrossEntropyLoss(ignore_index=-100)
     optimizer = torch.optim.AdamW(model.parameters(), lr=tp["lr"], weight_decay=tp["weight_decay"])
     gen = torch.Generator().manual_seed(tp["seed"])
@@ -120,7 +123,8 @@ def treinar(run_name: str, overrides: dict | None = None, saida: Path | None = N
     manifest = json.loads((CURATED / "manifest.json").read_text("utf8"))
     meta = {"run_name": run_name, "train_params": tp, "n_parametros": model.n_parametros(),
             "dataset_sha256": manifest["sha256"], "git_commit": git_commit(),
-            "torch_version": str(torch.__version__), "pesos_pre_treinados": False}
+            "torch_version": str(torch.__version__), "dispositivo": str(device),
+            "pesos_pre_treinados": False}
 
     configurar_mlflow(mlflow)
     with mlflow.start_run(run_name=run_name) as run:
@@ -145,6 +149,7 @@ def treinar(run_name: str, overrides: dict | None = None, saida: Path | None = N
             for g in optimizer.param_groups:
                 g["lr"] = lr
             X, Y = treino.aleatorio(tp["batch_size"], gen)
+            X, Y = X.to(device), Y.to(device)
             optimizer.zero_grad(set_to_none=True)                         # 1
             logits = model(X)                                             # 2 forward
             loss = loss_fn(logits.reshape(-1, cfg.vocab_size), Y.reshape(-1))  # 3
@@ -171,7 +176,7 @@ def treinar(run_name: str, overrides: dict | None = None, saida: Path | None = N
 
         salvar(saida / "last.pt", model, cfg, {"passo": tp["max_steps"], "loss_val": hist[-1]["loss_val"], **meta})
         # loss de validação COMPLETA no melhor checkpoint (critério de seleção entre runs)
-        best = torch.load(saida / "best.pt", map_location="cpu", weights_only=True)
+        best = torch.load(saida / "best.pt", map_location=device, weights_only=True)
         model.load_state_dict(best["modelo"])
         val_completa = loss_media(model, val, loss_fn)
         resumo = {**meta, "run_id": run.info.run_id, "passo_melhor": passo_melhor,
