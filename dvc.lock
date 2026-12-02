@@ -1,0 +1,202 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: python -m pokescolha.data.ingest
+    deps:
+    - path: src/pokescolha/data/ingest.py
+      hash: md5
+      md5: 100136ff2a587f745e1f83e6ebf5b07c
+      size: 3156
+    - path: src/pokescolha/dominio.py
+      hash: md5
+      md5: 39e704584ff5d9cb0925510c685d5324
+      size: 18003
+    - path: src/pokescolha/gerador.py
+      hash: md5
+      md5: a7fcba9a73a05722ecd4f0114d20bc04
+      size: 7756
+    params:
+      params.yaml:
+        ingest:
+          seed: 42
+          n_lotes: 6
+          por_lote: 5000
+          taxa_ruido: 0.02
+          taxa_duplicata: 0.01
+    outs:
+    - path: data/raw
+      hash: md5
+      md5: b224b387b01cf5fbec5d0b06b40ac19a.dir
+      size: 32465323
+      nfiles: 7
+  prepare:
+    cmd: python -m pokescolha.data.prepare
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: b224b387b01cf5fbec5d0b06b40ac19a.dir
+      size: 32465323
+      nfiles: 7
+    - path: src/pokescolha/data/prepare.py
+      hash: md5
+      md5: 8def03da182707f4679bf9069948ffa5
+      size: 4200
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: ae7321bd7a32205789d3b00f6f57911b.dir
+      size: 32171867
+      nfiles: 2
+    - path: reports/metrics/qualidade.json
+      hash: md5
+      md5: a23200f188a699b39113e1d69219290d
+      size: 584
+  curate:
+    cmd: python -m pokescolha.data.curate
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: ae7321bd7a32205789d3b00f6f57911b.dir
+      size: 32171867
+      nfiles: 2
+    - path: src/pokescolha/data/curate.py
+      hash: md5
+      md5: 6c6c7a20c4619f64e68e72c9c4213a78
+      size: 6481
+    - path: src/pokescolha/formato.py
+      hash: md5
+      md5: 900ae17deca81bc9a9a07711b2209aef
+      size: 1413
+    - path: src/pokescolha/tokenizer.py
+      hash: md5
+      md5: b0d9832ea6c1d9aaa432b93017379129
+      size: 3068
+    params:
+      params.yaml:
+        split:
+          seed: 42
+          frac_val: 0.1
+          frac_test: 0.1
+          n_nomes_reservados: 16
+        tokenizer:
+          min_freq: 100
+    outs:
+    - path: data/curated
+      hash: md5
+      md5: 18aa51005960a882657121501897a943.dir
+      size: 25114445
+      nfiles: 5
+  experiments:
+    cmd: python -m pokescolha.experiments
+    deps:
+    - path: data/curated
+      hash: md5
+      md5: 18aa51005960a882657121501897a943.dir
+      size: 25114445
+      nfiles: 5
+    - path: src/pokescolha/dataset.py
+      hash: md5
+      md5: f1074921789cd6fb31959ca95fd96b94
+      size: 1999
+    - path: src/pokescolha/experiments.py
+      hash: md5
+      md5: ba400fbe211fca9bfbc12688fd1fc79d
+      size: 2148
+    - path: src/pokescolha/model.py
+      hash: md5
+      md5: fa33533be9764355fd3021ff65c44dc0
+      size: 4955
+    - path: src/pokescolha/train.py
+      hash: md5
+      md5: b2527415110300a837361056e39e157e
+      size: 10032
+    params:
+      params.yaml:
+        experiments:
+        - name: lr_3e-4
+          lr: 0.0003
+          hipotese: LR baixa (a da aula) — esperamos convergência estável porém 
+            lenta em 2000 passos
+        - name: lr_1e-3
+          lr: 0.001
+          hipotese: LR intermediária — esperamos o melhor equilíbrio entre 
+            velocidade e estabilidade
+        - name: lr_3e-3
+          lr: 0.003
+          hipotese: LR alta — esperamos queda inicial rápida, com risco de 
+            oscilação/instabilidade
+        model:
+          d: 128
+          T: 256
+          L: 4
+          h: 4
+          dropout: 0.1
+        train:
+          seed: 1337
+          batch_size: 32
+          max_steps: 2000
+          lr: 0.001
+          min_lr_ratio: 0.1
+          weight_decay: 0.01
+          grad_clip: 1.0
+          eval_interval: 250
+          eval_examples: 512
+          threads: 2
+    outs:
+    - path: models/best.pt
+      hash: md5
+      md5: de62c89626653e9e16619ab9360ad5ad
+      size: 3766601
+    - path: models/initial.pt
+      hash: md5
+      md5: d44520107fc17ce16044d15561f12dd5
+      size: 3767477
+    - path: models/tokenizer.json
+      hash: md5
+      md5: 196d44b554ca5add4e78b90c2594e308
+      size: 4362
+    - path: reports/metrics/experimentos.json
+      hash: md5
+      md5: b2c9fbc9c15b64092f1067a4ba43d518
+      size: 1765
+  evaluate:
+    cmd: python -m pokescolha.evaluate
+    deps:
+    - path: data/curated
+      hash: md5
+      md5: 18aa51005960a882657121501897a943.dir
+      size: 25114445
+      nfiles: 5
+    - path: models/best.pt
+      hash: md5
+      md5: de62c89626653e9e16619ab9360ad5ad
+      size: 3766601
+    - path: src/pokescolha/baselines.py
+      hash: md5
+      md5: 4f05d1a7eee19156bc190d206c62d424
+      size: 3711
+    - path: src/pokescolha/evaluate.py
+      hash: md5
+      md5: f4f57e728faa61364051b8f390bd744a
+      size: 6812
+    - path: src/pokescolha/generation.py
+      hash: md5
+      md5: 5189a9cbfbfa0eea318b188980d0dd0b
+      size: 6207
+    - path: src/pokescolha/metrics.py
+      hash: md5
+      md5: 32e738a3c0ec3eb2ccdc897d192e1022
+      size: 2974
+    params:
+      params.yaml:
+        evaluate:
+          seed: 2024
+          n_val: 100
+          n_test: 200
+          temperatura: 0.7
+          top_k: 10
+    outs:
+    - path: reports/metrics/avaliacao.json
+      hash: md5
+      md5: 6e6d1fd16c3ed7100d3c02a931cb10af
+      size: 6620

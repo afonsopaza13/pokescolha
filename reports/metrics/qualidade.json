@@ -1,0 +1,30 @@
+{
+  "lotes_lidos": [
+    "lote_0001.jsonl",
+    "lote_0002.jsonl",
+    "lote_0003.jsonl",
+    "lote_0004.jsonl",
+    "lote_0005.jsonl",
+    "lote_0006.jsonl"
+  ],
+  "registros_raw": 30284,
+  "padronizados": 312,
+  "quarentena": 307,
+  "motivos_quarentena": {
+    "nome_vazio": 155,
+    "pokemon_inexistente": 152
+  },
+  "duplicatas_removidas": 279,
+  "registros_processed": 29698,
+  "perda_percentual": 1.935,
+  "nulos_por_campo": {
+    "caracteristicas": 0,
+    "chaves": 0,
+    "equipe": 0,
+    "exportado_em": 0,
+    "genero": 0,
+    "id": 0,
+    "nome": 155,
+    "resumo": 0
+  }
+}

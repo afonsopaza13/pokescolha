@@ -1,0 +1,43 @@
+{
+  "criterio_de_selecao": "menor loss (NLL por token de resposta) na validação completa",
+  "runs": [
+    {
+      "run_name": "lr_3e-4",
+      "run_id": "613b9531833f429d85a399bc13ca2234",
+      "passo_melhor": 2000,
+      "loss_val_inicial": 6.070445889088865,
+      "loss_val_completa_melhor": 0.37565654942731647,
+      "perplexidade_val": 1.4559470020590868,
+      "segundos_total": 1140.7,
+      "best_sha256": "b721b65412a9fa01d885b2677b27fbc01a0e9f3e6dd41a814e1bdffb66ee3606",
+      "lr": 0.0003,
+      "hipotese": "LR baixa (a da aula) — esperamos convergência estável porém lenta em 2000 passos"
+    },
+    {
+      "run_name": "lr_1e-3",
+      "run_id": "f1a2427b564f41f3a84be7ebab313720",
+      "passo_melhor": 2000,
+      "loss_val_inicial": 6.070445889088865,
+      "loss_val_completa_melhor": 0.2334343492298594,
+      "perplexidade_val": 1.2629299128478122,
+      "segundos_total": 1104.3,
+      "best_sha256": "3f70effc3c2778cb500c8a7894052d13b230415e559ab8ec7d4d4c03156fd97f",
+      "lr": 0.001,
+      "hipotese": "LR intermediária — esperamos o melhor equilíbrio entre velocidade e estabilidade"
+    },
+    {
+      "run_name": "lr_3e-3",
+      "run_id": "a4993abb96f64ce083592620cbd28c24",
+      "passo_melhor": 2000,
+      "loss_val_inicial": 6.070445889088865,
+      "loss_val_completa_melhor": 0.22574306699838087,
+      "perplexidade_val": 1.2532536216933343,
+      "segundos_total": 1109.9,
+      "best_sha256": "28fa215d27107355e8b96bf59623df2276e249511178a2deff3cc3b29c210524",
+      "lr": 0.003,
+      "hipotese": "LR alta — esperamos queda inicial rápida, com risco de oscilação/instabilidade"
+    }
+  ],
+  "vencedor": "lr_3e-3",
+  "models_best_sha256": "28fa215d27107355e8b96bf59623df2276e249511178a2deff3cc3b29c210524"
+}
