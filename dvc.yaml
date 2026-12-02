@@ -1,0 +1,70 @@
+# Pipeline reproduzível: dvc repro  |  grafo: dvc dag
+stages:
+  ingest:
+    cmd: python -m pokescolha.data.ingest
+    deps:
+      - src/pokescolha/data/ingest.py
+      - src/pokescolha/gerador.py
+      - src/pokescolha/dominio.py
+    params:
+      - ingest
+    outs:
+      - data/raw
+  prepare:
+    cmd: python -m pokescolha.data.prepare
+    deps:
+      - src/pokescolha/data/prepare.py
+      - data/raw
+    outs:
+      - data/processed
+    metrics:
+      - reports/metrics/qualidade.json:
+          cache: false
+  curate:
+    cmd: python -m pokescolha.data.curate
+    deps:
+      - src/pokescolha/data/curate.py
+      - src/pokescolha/tokenizer.py
+      - src/pokescolha/formato.py
+      - data/processed
+    params:
+      - split
+      - tokenizer
+    outs:
+      - data/curated
+  experiments:
+    cmd: python -m pokescolha.experiments
+    deps:
+      - src/pokescolha/train.py
+      - src/pokescolha/experiments.py
+      - src/pokescolha/model.py
+      - src/pokescolha/dataset.py
+      - data/curated
+    params:
+      - model
+      - train
+      - experiments
+    outs:
+      - models/best.pt:
+          cache: false
+      - models/initial.pt:
+          cache: false
+      - models/tokenizer.json:
+          cache: false
+    metrics:
+      - reports/metrics/experimentos.json:
+          cache: false
+  evaluate:
+    cmd: python -m pokescolha.evaluate
+    deps:
+      - src/pokescolha/evaluate.py
+      - src/pokescolha/generation.py
+      - src/pokescolha/metrics.py
+      - src/pokescolha/baselines.py
+      - models/best.pt
+      - data/curated
+    params:
+      - evaluate
+    metrics:
+      - reports/metrics/avaliacao.json:
+          cache: false

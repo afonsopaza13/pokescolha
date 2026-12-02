@@ -1,0 +1,14 @@
+.git
+.dvc/cache
+.venv
+**/__pycache__
+.pytest_cache
+data
+runs
+mlartifacts
+mlflow.db
+notebooks
+tests
+models/initial.pt
+models/last.pt
+*.egg-info
