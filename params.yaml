@@ -1,0 +1,54 @@
+# Parâmetros versionados do pipeline (lidos pelo DVC e pelos scripts).
+ingest:
+  seed: 42
+  n_lotes: 6            # cada lote simula uma exportação diária do sistema-fonte
+  por_lote: 5000
+  taxa_ruido: 0.02      # fração de registros com defeito de exportação simulado
+  taxa_duplicata: 0.01  # fração de registros reenviados (duplicatas)
+
+split:
+  seed: 42
+  frac_val: 0.10
+  frac_test: 0.10
+  n_nomes_reservados: 16  # nomes de pessoas que só podem aparecer no teste
+
+tokenizer:
+  min_freq: 100         # palavra vira token próprio se aparecer >= 100 vezes no TREINO
+
+model:
+  d: 128
+  T: 256
+  L: 4
+  h: 4
+  dropout: 0.1
+
+train:
+  seed: 1337
+  batch_size: 32
+  max_steps: 2000
+  lr: 1.0e-3
+  min_lr_ratio: 0.1
+  weight_decay: 0.01
+  grad_clip: 1.0
+  eval_interval: 250
+  eval_examples: 512
+  threads: 2
+
+evaluate:
+  seed: 2024
+  n_val: 100
+  n_test: 200
+  temperatura: 0.7
+  top_k: 10
+
+# Três runs comparáveis: só a learning rate muda (mesmos dados, seed, arquitetura e passos).
+experiments:
+  - name: lr_3e-4
+    lr: 3.0e-4
+    hipotese: "LR baixa (a da aula) — esperamos convergência estável porém lenta em 2000 passos"
+  - name: lr_1e-3
+    lr: 1.0e-3
+    hipotese: "LR intermediária — esperamos o melhor equilíbrio entre velocidade e estabilidade"
+  - name: lr_3e-3
+    lr: 3.0e-3
+    hipotese: "LR alta — esperamos queda inicial rápida, com risco de oscilação/instabilidade"
