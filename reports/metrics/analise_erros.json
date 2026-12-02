@@ -1,0 +1,39 @@
+{
+  "n_teste": 200,
+  "referencia_especialista": {
+    "formato": 100.0,
+    "nomes_validos": 100.0,
+    "tipos_corretos": 100.0,
+    "sem_repeticao": 100.0,
+    "motivo_coerente": 100.0,
+    "nome_copiado": 100.0,
+    "cobertura": 100.0,
+    "resumo": 100.0,
+    "diversidade_pokedex": 100.0,
+    "n": 200
+  },
+  "resumo_tipos_corretos_%": {
+    "minigpt_com_bloqueio": 82.0,
+    "minigpt_sem_bloqueio": 76.0,
+    "referencia": 100.0
+  },
+  "categorias_de_erro_sem_bloqueio": {
+    "pokemon_repetido": 97,
+    "mesma_linha_evolutiva": 24,
+    "caracteristica_pedida_nao_citada": 17,
+    "resumo_com_tipos_errados": 48,
+    "motivo_cita_caracteristica_nao_pedida": 4
+  },
+  "categorias_de_erro_com_bloqueio": {
+    "caracteristica_pedida_nao_citada": 15,
+    "resumo_com_tipos_errados": 36,
+    "motivo_cita_caracteristica_nao_pedida": 2
+  },
+  "posicao_da_primeira_repeticao_sem_bloqueio": {
+    "2": 2,
+    "3": 15,
+    "4": 36,
+    "5": 33,
+    "6": 35
+  }
+}

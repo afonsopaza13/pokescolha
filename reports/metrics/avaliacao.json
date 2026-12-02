@@ -1,0 +1,258 @@
+{
+  "checkpoint_sha256": "28fa215d27107355e8b96bf59623df2276e249511178a2deff3cc3b29c210524",
+  "decodificacao": {
+    "temperatura": 0.7,
+    "top_k": 10,
+    "seed": 2024
+  },
+  "linguagem": {
+    "minigpt": {
+      "validation": {
+        "nll": 0.2257,
+        "perplexidade": 1.253
+      },
+      "test": {
+        "nll": 0.2274,
+        "perplexidade": 1.255
+      }
+    },
+    "minigpt_sem_treino": {
+      "validation": {
+        "nll": 6.0715,
+        "perplexidade": 433.347
+      },
+      "test": {
+        "nll": 6.0719,
+        "perplexidade": 433.493
+      }
+    },
+    "bigrama": {
+      "validation": {
+        "nll": 1.6218,
+        "perplexidade": 5.062
+      },
+      "test": {
+        "nll": 1.6351,
+        "perplexidade": 5.13
+      }
+    }
+  },
+  "tarefa": {
+    "validation": {
+      "minigpt_sem_bloqueio": {
+        "formato": 100.0,
+        "nomes_validos": 100.0,
+        "tipos_corretos": 100.0,
+        "sem_repeticao": 57.0,
+        "motivo_coerente": 99.83,
+        "nome_copiado": 100.0,
+        "cobertura": 97.6,
+        "resumo": 100.0,
+        "diversidade_pokedex": 94.7,
+        "n": 100
+      },
+      "minigpt_com_bloqueio": {
+        "formato": 100.0,
+        "nomes_validos": 100.0,
+        "tipos_corretos": 100.0,
+        "sem_repeticao": 100.0,
+        "motivo_coerente": 99.67,
+        "nome_copiado": 100.0,
+        "cobertura": 97.63,
+        "resumo": 100.0,
+        "diversidade_pokedex": 92.72,
+        "n": 100
+      },
+      "bigrama": {
+        "formato": 2.0,
+        "nomes_validos": 15.3,
+        "tipos_corretos": 1.0,
+        "sem_repeticao": 70.0,
+        "motivo_coerente": 0.0,
+        "nome_copiado": 0.0,
+        "cobertura": 0.0,
+        "resumo": 57.0,
+        "diversidade_pokedex": 4.64,
+        "n": 100
+      },
+      "aleatorio_valido": {
+        "formato": 100.0,
+        "nomes_validos": 100.0,
+        "tipos_corretos": 100.0,
+        "sem_repeticao": 100.0,
+        "motivo_coerente": 13.5,
+        "nome_copiado": 100.0,
+        "cobertura": 85.58,
+        "resumo": 100.0,
+        "diversidade_pokedex": 99.34,
+        "n": 100
+      },
+      "popularidade": {
+        "formato": 100.0,
+        "nomes_validos": 100.0,
+        "tipos_corretos": 100.0,
+        "sem_repeticao": 100.0,
+        "motivo_coerente": 100.0,
+        "nome_copiado": 100.0,
+        "cobertura": 100.0,
+        "resumo": 100.0,
+        "diversidade_pokedex": 57.62,
+        "n": 100
+      }
+    },
+    "test": {
+      "minigpt_sem_bloqueio": {
+        "formato": 100.0,
+        "nomes_validos": 100.0,
+        "tipos_corretos": 100.0,
+        "sem_repeticao": 39.5,
+        "motivo_coerente": 99.63,
+        "nome_copiado": 100.0,
+        "cobertura": 98.08,
+        "resumo": 100.0,
+        "diversidade_pokedex": 97.35,
+        "n": 200
+      },
+      "minigpt_com_bloqueio": {
+        "formato": 100.0,
+        "nomes_validos": 100.0,
+        "tipos_corretos": 100.0,
+        "sem_repeticao": 100.0,
+        "motivo_coerente": 99.83,
+        "nome_copiado": 100.0,
+        "cobertura": 98.52,
+        "resumo": 100.0,
+        "diversidade_pokedex": 99.34,
+        "n": 200
+      },
+      "bigrama": {
+        "formato": 1.0,
+        "nomes_validos": 15.09,
+        "tipos_corretos": 0.5,
+        "sem_repeticao": 68.5,
+        "motivo_coerente": 0.75,
+        "nome_copiado": 0.0,
+        "cobertura": 0.43,
+        "resumo": 61.5,
+        "diversidade_pokedex": 4.64,
+        "n": 200
+      },
+      "aleatorio_valido": {
+        "formato": 100.0,
+        "nomes_validos": 100.0,
+        "tipos_corretos": 100.0,
+        "sem_repeticao": 100.0,
+        "motivo_coerente": 15.83,
+        "nome_copiado": 100.0,
+        "cobertura": 84.88,
+        "resumo": 100.0,
+        "diversidade_pokedex": 100.0,
+        "n": 200
+      },
+      "popularidade": {
+        "formato": 100.0,
+        "nomes_validos": 100.0,
+        "tipos_corretos": 100.0,
+        "sem_repeticao": 100.0,
+        "motivo_coerente": 100.0,
+        "nome_copiado": 100.0,
+        "cobertura": 100.0,
+        "resumo": 100.0,
+        "diversidade_pokedex": 62.91,
+        "n": 200
+      },
+      "minigpt_sem_treino": {
+        "formato": 0.0,
+        "nomes_validos": 0.0,
+        "tipos_corretos": 0.0,
+        "sem_repeticao": 0.0,
+        "motivo_coerente": 0.0,
+        "nome_copiado": 0.0,
+        "cobertura": 0.0,
+        "resumo": 0.0,
+        "diversidade_pokedex": 0.0,
+        "n": 20
+      }
+    }
+  },
+  "recortes_teste_com_bloqueio": {
+    "2_caracteristicas": {
+      "formato": 100.0,
+      "nomes_validos": 100.0,
+      "tipos_corretos": 100.0,
+      "sem_repeticao": 100.0,
+      "motivo_coerente": 100.0,
+      "nome_copiado": 100.0,
+      "cobertura": 100.0,
+      "resumo": 100.0,
+      "n": 50
+    },
+    "3_caracteristicas": {
+      "formato": 100.0,
+      "nomes_validos": 100.0,
+      "tipos_corretos": 100.0,
+      "sem_repeticao": 100.0,
+      "motivo_coerente": 99.69,
+      "nome_copiado": 100.0,
+      "cobertura": 100.0,
+      "resumo": 100.0,
+      "n": 54
+    },
+    "4_caracteristicas": {
+      "formato": 100.0,
+      "nomes_validos": 100.0,
+      "tipos_corretos": 100.0,
+      "sem_repeticao": 100.0,
+      "motivo_coerente": 100.0,
+      "nome_copiado": 100.0,
+      "cobertura": 97.62,
+      "resumo": 100.0,
+      "n": 42
+    },
+    "5_caracteristicas": {
+      "formato": 100.0,
+      "nomes_validos": 100.0,
+      "tipos_corretos": 100.0,
+      "sem_repeticao": 100.0,
+      "motivo_coerente": 100.0,
+      "nome_copiado": 100.0,
+      "cobertura": 97.84,
+      "resumo": 100.0,
+      "n": 37
+    },
+    "6_caracteristicas": {
+      "formato": 100.0,
+      "nomes_validos": 100.0,
+      "tipos_corretos": 100.0,
+      "sem_repeticao": 100.0,
+      "motivo_coerente": 99.02,
+      "nome_copiado": 100.0,
+      "cobertura": 93.14,
+      "resumo": 100.0,
+      "n": 17
+    },
+    "nome_comum": {
+      "formato": 100.0,
+      "nomes_validos": 100.0,
+      "tipos_corretos": 100.0,
+      "sem_repeticao": 100.0,
+      "motivo_coerente": 99.91,
+      "nome_copiado": 100.0,
+      "cobertura": 98.49,
+      "resumo": 100.0,
+      "n": 186
+    },
+    "nome_reservado": {
+      "formato": 100.0,
+      "nomes_validos": 100.0,
+      "tipos_corretos": 100.0,
+      "sem_repeticao": 100.0,
+      "motivo_coerente": 98.81,
+      "nome_copiado": 100.0,
+      "cobertura": 98.81,
+      "resumo": 100.0,
+      "n": 14
+    }
+  },
+  "nota": "Validação e teste usam combinações de características nunca vistas no treino; parte do teste usa nomes de pessoas reservados. As métricas da tarefa são checagens automáticas contra a Pokédex e as regras do especialista."
+}

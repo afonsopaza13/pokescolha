@@ -1,0 +1,10 @@
+{
+  "congelado_em": "2026-12-02T23:18:56+00:00",
+  "checkpoint": "models/best.pt",
+  "checkpoint_sha256": "28fa215d27107355e8b96bf59623df2276e249511178a2deff3cc3b29c210524",
+  "run_de_origem": "lr_3e-3",
+  "passo": 2000,
+  "selecao": "menor loss de validação completa entre 3 runs (experiments.py)",
+  "teste_sha256": "c465499f29cbc39bb9bec0463f800d24c62d52047ce034440f447198ff822e7b",
+  "regra": "nenhum ajuste de dados, arquitetura ou pesos após abrir o teste"
+}
